@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulaire Premium - Inscription Multi-étapes</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Flatpickr for date picker -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Select2 for enhanced selects -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px 0;
+            position: relative;
+        }
+        
+        /* Particle background effect */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100px) rotate(180deg); }
+        }
+        
+        .registration-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Progress bar steps */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px 40px 0;
+            background: white;
+        }
+        
+        .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .step:not(:last-child):before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            width: 100%;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+        
+        .step.active:before,
+        .step.completed:before {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active .step-icon {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .step.completed .step-icon {
+            border-color: #28a745;
+            background: #28a745;
+            color: white;
+        }
+        
+        .step-title {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .step.active .step-title {
+            color: #667eea;
+        }
+        
+        .step.completed .step-title {
+            color: #28a745;
+        }
+        
+        .form-step {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .form-step.active-step {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* Custom input styles */
+        .input-group-custom {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .input-group-custom input,
+        .input-group-custom select,
+        .input-group-custom textarea {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .input-group-custom textarea {
+            padding: 12px 15px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .input-group-custom label {
+            position: absolute;
+            left: 45px;
+            top: -10px;
+            background: white;
+            padding: 0 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+            z-index: 1;
+        }
+        
+        .input-group-custom i.input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group-custom textarea ~ i.input-icon {
+            top: 20px;
+            transform: none;
+        }
+        
+        .input-group-custom input:focus,
+        .input-group-custom select:focus,
+        .input-group-custom textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .input-group-custom input:focus + i.input-icon,
+        .input-group-custom select:focus + i.input-icon,
+        .input-group-custom textarea:focus + i.input-icon {
+            color: #667eea;
+        }
+        
+        /* Skills tags */
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .skill-tag {
+            background: #f0f0f0;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .skill-tag:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .skill-tag.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        /* Rating stars */
+        .rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .rating input {
+            display: none;
+        }
+        
+        .rating label {
+            font-size: 30px;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .rating input:checked ~ label,
+        .rating label:hover,
+        .rating label:hover ~ label {
+            color: #ffc107;
+        }
+        
+        /* Dynamic fields container */
+        .dynamic-fields {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .education-entry {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .remove-entry {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-entry:hover {
+            transform: scale(1.1);
+        }
+        
+        /* File upload */
+        .file-upload {
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .file-upload.dragover {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.05);
+        }
+        
+        /* Button styles */
+        .btn-nav {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-next:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-prev {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-prev:hover {
+            transform: translateX(-5px);
+        }
+        
+        /* Toast notification */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .progress-steps {
+                padding: 20px;
+            }
+            
+            .step-title {
+                font-size: 10px;
+            }
+            
+            .step-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+            }
+            
+            .form-step {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-8">
+                <div class="registration-card animate__animated animate__fadeInUp">
+                    <!-- Progress Steps -->
+                    <div class="progress-steps">
+                        <div class="step active" data-step="0">
+                            <div class="step-icon"><i class="fas fa-user"></i></div>
+                            <div class="step-title">Informations</div>
+                        </div>
+                        <div class="step" data-step="1">
+                            <div class="step-icon"><i class="fas fa-graduation-cap"></i></div>
+                            <div class="step-title">Profil</div>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-icon"><i class="fas fa-file-alt"></i></div>
+                            <div class="step-title">Documents</div>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-icon"><i class="fas fa-check-circle"></i></div>
+                            <div class="step-title">Validation</div>
+                        </div>
+                    </div>
+                    
+                    <form id="multiStepForm">
+                        <!-- Step 1: Informations personnelles -->
+                        <div class="form-step active-step" data-step="0">
+                            <h4 class="mb-4"><i class="fas fa-user-circle me-2"></i>Informations personnelles</h4>
+                            
+                            <div class="input-group-custom">
+                                <label>Nom complet</label>
+                                <i class="fas fa-user input-icon"></i>
+                                <input type="text" id="fullname" placeholder="Entrez votre nom complet" data-validate="required">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="input-group-custom">
+                                        <label>Date de naissance</label>
+                                        <i class="fas fa-calendar input-icon"></i>
+                                        <input type="text" id="birthdate" placeholder="JJ/MM/AAAA" data-validate="required">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="input-group-custom">
+                                        <label>Genre</label>
+                                        <i class="fas fa-venus-mars input-icon"></i>
+                                        <select id="gender" data-validate="required">
+                                            <option value="">Sélectionnez</option>
+                                            <option value="Homme">Homme</option>
+                                            <option value="Femme">Femme</option>
+                                            <option value="Non-binaire">Non-binaire</option>
+                                            <option value="Autre">Autre</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="input-group-custom">
+                                        <label>Téléphone</label>
+                                        <i class="fas fa-phone input-icon"></i>
+                                        <input type="tel" id="phone" placeholder="+123 456 789 000" data-validate="required,phone">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="input-group-custom">
+                                        <label>Email</label>
+                                        <i class="fas fa-envelope input-icon"></i>
+                                        <input type="email" id="email" placeholder="exemple@email.com" data-validate="required,email">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="input-group-custom">
+                                <label>Adresse</label>
+                                <i class="fas fa-map-marker-alt input-icon"></i>
+                                <textarea id="address" placeholder="Votre adresse complète" data-validate="required"></textarea>
+                            </div>
+                            
+                            <div class="input-group-custom">
+                                <label>Code postal</label>
+                                <i class="fas fa-mail-bulk input-icon"></i>
+                                <input type="text" id="postalcode" placeholder="Code postal" data-validate="required,postal">
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Profil professionnel -->
+                        <div class="form-step" data-step="1">
+                            <h4 class="mb-4"><i class="fas fa-briefcase me-2"></i>Profil professionnel</h4>
+                            
+                            <div class="input-group-custom">
+                                <label>Secteur d'activité</label>
+                                <i class="fas fa-industry input-icon"></i>
+                                <select id="sector" data-validate="required">
+                                    <option value="">Sélectionnez votre secteur</option>
+                                    <option value="Tech">Technologie / IT</option>
+                                    <option value="Finance">Finance / Banque</option>
+                                    <option value="Sante">Santé / Médical</option>
+                                    <option value="Education">Éducation / Formation</option>
+                                    <option value="Marketing">Marketing / Communication</option>
+                                    <option value="Autre">Autre</option>
+                                </select>
+                            </div>
+                            
+                            <div class="input-group-custom">
+                                <label>Poste actuel</label>
+                                <i class="fas fa-id-badge input-icon"></i>
+                                <input type="text" id="position" placeholder="Votre poste" data-validate="required">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="input-group-custom">
+                                        <label>Expérience (années)</label>
+                                        <i class="fas fa-chart-line input-icon"></i>
+                                        <input type="number" id="experience" min="0" max="50" placeholder="Années d'expérience" data-validate="required,number">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="input-group-custom">
+                                        <label>Niveau de salaire (€)</label>
+                                        <i class="fas fa-euro-sign input-icon"></i>
+                                        <input type="number" id="salary" placeholder="Salaire annuel" data-validate="required,number">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="fw-bold mb-2"><i class="fas fa-code me-2"></i>Compétences techniques</label>
+                                <div class="skills-container" id="skillsContainer">
+                                    <div class="skill-tag" data-skill="JavaScript">JavaScript</div>
+                                    <div class="skill-tag" data-skill="Python">Python</div>
+                                    <div class="skill-tag" data-skill="React">React</div>
+                                    <div class="skill-tag" data-skill="Node.js">Node.js</div>
+                                    <div class="skill-tag" data-skill="PHP">PHP</div>
+                                    <div class="skill-tag" data-skill="Java">Java</div>
+                                    <div class="skill-tag" data-skill="SQL">SQL</div>
+                                    <div class="skill-tag" data-skill="DevOps">DevOps</div>
+                                </div>
+                                <input type="hidden" id="selectedSkills">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="fw-bold mb-2"><i class="fas fa-user-friends me-2"></i>Niveau en anglais</label>
+                                <div class="rating" id="englishRating">
+                                    <input type="radio" name="english" value="5" id="star5"><label for="star5">★</label>
+                                    <input type="radio" name="english" value="4" id="star4"><label for="star4">★</label>
+                                    <input type="radio" name="english" value="3" id="star3"><label for="star3">★</label>
+                                    <input type="radio" name="english" value="2" id="star2"><label for="star2">★</label>
+                                    <input type="radio" name="english" value="1" id="star1"><label for="star1">★</label>
+                                </div>
+                            </div>
+                            
+                            <div class="dynamic-fields">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <label class="fw-bold"><i class="fas fa-university me-2"></i>Formations</label>
+                                    <button type="button" class="btn btn-sm btn-primary" id="addEducation">
+                                        <i class="fas fa-plus"></i> Ajouter une formation
+                                    </button>
+                                </div>
+                                <div id="educationContainer"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Documents et préférences -->
+                        <div class="form-step" data-step="2">
+                            <h4 class="mb-4"><i class="fas fa-upload me-2"></i>Documents & Préférences</h4>
+                            
+                            <div class="mb-4">
+                                <label class="fw-bold mb-2"><i class="fas fa-file-pdf me-2"></i>CV (PDF, max 5MB)</label>
+                                <div class="file-upload" id="cvUpload">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-2" style="color: #667eea;"></i>
+                                    <p>Cliquez ou glissez-déposez votre CV ici</p>
+                                    <small class="text-muted">Format PDF uniquement</small>
+                                    <input type="file" id="cvFile" accept=".pdf" style="display: none;">
+                                </div>
+                                <div id="cvFileName" class="mt-2"></div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="fw-bold mb-2"><i class="fas fa-photo-video me-2"></i>Photo de profil</label>
+                                <div class="file-upload" id="photoUpload">
+                                    <i class="fas fa-camera fa-3x mb-2" style="color: #667eea;"></i>
+                                    <p>Cliquez pour télécharger votre photo</p>
+                                    <small class="text-muted">JPG, PNG (max 2MB)</small>
+                                    <input type="file" id="photoFile" accept="image/jpeg,image/png" style="display: none;">
+                                </div>
+                                <div id="photoPreview" class="mt-2"></div>
+                            </div>
+                            
+                            <div class="input-group-custom">
+                                <label>LinkedIn profil</label>
+                                <i class="fab fa-linkedin input-icon"></i>
+                                <input type="url" id="linkedin" placeholder="URL de votre profil LinkedIn">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="fw-bold mb-2"><i class="fas fa-globe me-2"></i>Langues parlées</label>
+                                <div id="languagesContainer">
+                                    <div class="row mb-2">
+                                        <div class="col-md-5">
+                                            <select class="form-select language-select">
+                                                <option value="">Langue</option>
+                                                <option value="Français">Français</option>
+                                                <option value="Anglais">Anglais</option>
+                                                <option value="Espagnol">Espagnol</option>
+                                                <option value="Allemand">Allemand</option>
+                                                <option value="Italien">Italien</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <select class="form-select level-select">
+                                                <option value="">Niveau</option>
+                                                <option value="Débutant">Débutant</option>
+                                                <option value="Intermédiaire">Intermédiaire</option>
+                                                <option value="Avancé">Avancé</option>
+                                                <option value="Courant">Courant</option>
+                                                <option value="Natif">Natif</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="btn btn-danger btn-sm remove-language">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addLanguage">
+                                    <i class="fas fa-plus"></i> Ajouter une langue
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4: Validation -->
+                        <div class="form-step" data-step="3">
+                            <h4 class="mb-4"><i class="fas fa-clipboard-check me-2"></i>Validation</h4>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Veuillez vérifier toutes vos informations avant de soumettre.
+                            </div>
+                            
+                            <div id="summary" class="mb-4"></div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="termsCheckbox">
+                                <label class="form-check-label" for="termsCheckbox">
+                                    J'accepte les <a href="#">conditions générales d'utilisation</a> et la <a href="#">politique de confidentialité</a>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="newsletterCheckbox">
+                                <label class="form-check-label" for="newsletterCheckbox">
+                                    Je souhaite recevoir la newsletter et les offres promotionnelles
+                                </label>
+                            </div>
+                            
+                            <!-- Captcha simulé -->
+                            <div class="mb-3 p-3 bg-light rounded">
+                                <label class="fw-bold mb-2">Vérification anti-robots</label>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span id="captchaCode" class="bg-dark text-white p-2 rounded fw-bold" style="letter-spacing: 5px;"></span>
+                                    <input type="text" id="captchaInput" placeholder="Entrez le code" class="form-control w-auto">
+                                    <button type="button" id="refreshCaptcha" class="btn btn-sm btn-secondary">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Navigation buttons -->
+                        <div class="d-flex justify-content-between p-4 border-top">
+                            <button type="button" class="btn btn-nav btn-prev" id="prevBtn" style="display: none;">
+                                <i class="fas fa-arrow-left me-2"></i>Précédent
+                            </button>
+                            <button type="button" class="btn btn-nav btn-next" id="nextBtn">
+                                Suivant<i class="fas fa-arrow-right ms-2"></i>
+                            </button>
+                            <button type="submit" class="btn btn-nav btn-next" id="submitBtn" style="display: none;">
+                                <i class="fas fa-check-circle me-2"></i>Soumettre
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-notification"></div>
+    
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let currentStep = 0;
+        const totalSteps = 4;
+        let educationCounter = 0;
+        let selectedSkills = [];
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initParticles();
+            initFlatpickr();
+            initSelect2();
+            initEventListeners();
+            updateStepDisplay();
+            generateCaptcha();
+        });
+        
+        // Particules animées
+        function initParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for(let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 5 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 20 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Flatpickr pour date de naissance
+        function initFlatpickr() {
+            flatpickr("#birthdate", {
+                dateFormat: "d/m/Y",
+                maxDate: "today",
+                minDate: "01/01/1920",
+                locale: "fr"
+            });
+        }
+        
+        // Select2 pour selects
+        function initSelect2() {
+            $('#sector, #gender').select2({
+                theme: 'bootstrap-5',
+                width: '100%'
+            });
+        }
+        
+        // Gestionnaires d'événements
+        function initEventListeners() {
+            // Navigation
+            document.getElementById('nextBtn').addEventListener('click', nextStep);
+            document.getElementById('prevBtn').addEventListener('click', prevStep);
+            document.getElementById('submitBtn').addEventListener('click', validateAndSubmit);
+            
+            // Compétences
+            document.querySelectorAll('.skill-tag').forEach(tag => {
+                tag.addEventListener('click', toggleSkill);
+            });
+            
+            // Évaluations
+            document.querySelectorAll('.rating input').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    console.log('Note:', this.value);
+                });
+            });
+            
+            // Formations dynamiques
+            document.getElementById('addEducation').addEventListener('click', addEducation);
+            
+            // Upload fichiers
+            initFileUpload();
+            
+            // Langues
+            document.getElementById('addLanguage').addEventListener('click', addLanguage);
+            
+            // Captcha
+            document.getElementById('refreshCaptcha').addEventListener('click', generateCaptcha);
+            
+            // Validation en temps réel
+            document.querySelectorAll('input, select, textarea').forEach(field => {
+                field.addEventListener('blur', function() {
+                    validateField(this);
+                });
+            });
+        }
+        
+        // Navigation steps
+        function nextStep() {
+            if(validateCurrentStep()) {
+                if(currentStep < totalSteps - 1) {
+                    currentStep++;
+                    updateStepDisplay();
+                }
+                if(currentStep === totalSteps - 1) {
+                    generateSummary();
+                }
+            }
+        }
+        
+        function prevStep() {
+            if(currentStep > 0) {
+                currentStep--;
+                updateStepDisplay();
+            }
+        }
+        
+        function updateStepDisplay() {
+            // Afficher/masquer les steps
+            document.querySelectorAll('.form-step').forEach(step => {
+                step.classList.remove('active-step');
+                if(parseInt(step.dataset.step) === currentStep) {
+                    step.classList.add('active-step');
+                }
+            });
+            
+            // Mettre à jour les steps indicators
+            document.querySelectorAll('.step').forEach((step, index) => {
+                if(index < currentStep) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if(index === currentStep) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            });
+            
+            // Navigation buttons
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if(currentStep === 0) {
+                prevBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'block';
+            }
+            
+            if(currentStep === totalSteps - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+        
+        // Validation des champs
+        function validateCurrentStep() {
+            const currentStepElement = document.querySelector(`.form-step[data-step="${currentStep}"]`);
+            const requiredFields = currentStepElement.querySelectorAll('[data-validate]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if(!validateField(field)) {
+                    isValid = false;
+                }
+            });
+            
+            return isValid;
+        }
+        
+        function validateField(field) {
+            const validationRules = field.dataset.validate ? field.dataset.validate.split(',') : [];
+            let isValid = true;
+            let errorMessage = '';
+            
+            const value = field.value.trim();
+            
+            validationRules.forEach(rule => {
+                switch(rule) {
+                    case 'required':
+                        if(!value) {
+                            isValid = false;
+                            errorMessage = 'Ce champ est requis';
+                        }
+                        break;
+                    case 'email':
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if(value && !emailRegex.test(value)) {
+                            isValid = false;
+                            errorMessage = 'Email invalide';
+                        }
+                        break;
+                    case 'phone':
+                        const phoneRegex = /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/;
+                        if(value && !phoneRegex.test(value)) {
+                            isValid = false;
+                            errorMessage = 'Téléphone invalide';
+                        }
+                        break;
+                    case 'postal':
+                        const postalRegex = /^[0-9]{5}$/;
+                        if(value && !postalRegex.test(value)) {
+                            isValid = false;
+                            errorMessage = 'Code postal invalide (5 chiffres)';
+                        }
+                        break;
+                    case 'number':
+                        if(value && isNaN(value)) {
+                            isValid = false;
+                            errorMessage = 'Doit être un nombre';
+                        }
+                        break;
+                }
+            });
+            
+            // Styliser le champ
+            if(!isValid) {
+                field.style.borderColor = '#dc3545';
+                showToast(errorMessage || 'Champ invalide', 'error');
+            } else {
+                field.style.borderColor = '#28a745';
+            }
+            
+            return isValid;
+        }
+        
+        // Gestion des compétences
+        function toggleSkill(e) {
+            const skill = e.target.dataset.skill;
+            const index = selectedSkills.indexOf(skill);
+            
+            if(index === -1) {
+                selectedSkills.push(skill);
+                e.target.classList.add('selected');
+            } else {
+                selectedSkills.splice(index, 1);
+                e.target.classList.remove('selected');
+            }
+            
+            document.getElementById('selectedSkills').value = selectedSkills.join(',');
+        }
+        
+        // Formations dynamiques
+        function addEducation() {
+            const container = document.getElementById('educationContainer');
+            const div = document.createElement('div');
+            div.className = 'education-entry';
+            div.innerHTML = `
+                <button type="button" class="remove-entry"><i class="fas fa-times"></i></button>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <input type="text" class="form-control" placeholder="Diplôme" data-education-diplome>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <input type="text" class="form-control" placeholder="Établissement" data-education-etablissement>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="date" class="form-control" placeholder="Année début" data-education-debut>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="date" class="form-control" placeholder="Année fin" data-education-fin>
+                    </div>
+                </div>
+            `;
+            
+            div.querySelector('.remove-entry').addEventListener('click', () => div.remove());
+            container.appendChild(div);
+        }
+        
+        // Upload fichiers
+        function initFileUpload() {
+            const cvUpload = document.getElementById('cvUpload');
+            const cvFile = document.getElementById('cvFile');
+            const photoUpload = document.getElementById('photoUpload');
+            const photoFile = document.getElementById('photoFile');
+            
+            cvUpload.addEventListener('click', () => cvFile.click());
+            photoUpload.addEventListener('click', () => photoFile.click());
+            
+            cvFile.addEventListener('change', (e) => handleFileUpload(e, 'cv'));
+            photoFile.addEventListener('change', (e) => handleFileUpload(e, 'photo'));
+            
+            // Drag & drop
+            [cvUpload, photoUpload].forEach(upload => {
+                upload.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    upload.classList.add('dragover');
+                });
+                
+                upload.addEventListener('dragleave', () => {
+                    upload.classList.remove('dragover');
+                });
+                
+                upload.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    upload.classList.remove('dragover');
+                    const file = e.dataTransfer.files[0];
+                    const input = upload.querySelector('input[type="file"]');
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    input.files = dataTransfer.files;
+                    handleFileUpload({ target: input }, upload.id === 'cvUpload' ? 'cv' : 'photo');
+                });
+            });
+        }
+        
+        function handleFileUpload(event, type) {
+            const file = event.target.files[0];
+            if(file) {
+                if(type === 'cv' && file.type !== 'application/pdf') {
+                    showToast('Le CV doit être au format PDF', 'error');
+                    return;
+                }
+                if(type === 'photo' && !file.type.startsWith('image/')) {
+                    showToast('La photo doit être une image', 'error');
+                    return;
+                }
+                if(file.size > (type === 'cv' ? 5 : 2) * 1024 * 1024) {
+                    showToast(`Le fichier ne doit pas dépasser ${type === 'cv' ? '5' : '2'}MB`, 'error');
+                    return;
+                }
+                
+                if(type === 'cv') {
+                    document.getElementById('cvFileName').innerHTML = `<i class="fas fa-file-pdf text-danger"></i> ${file.name}`;
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        document.getElementById('photoPreview').innerHTML = `<img src="${e.target.result}" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%;">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+                showToast('Fichier téléchargé avec succès', 'success');
+            }
+        }
+        
+        // Langues dynamiques
+        function addLanguage() {
+            const container = document.getElementById('languagesContainer');
+            const div = document.createElement('div');
+            div.className = 'row mb-2';
+            div.innerHTML = `
+                <div class="col-md-5">
+                    <select class="form-select language-select">
+                        <option value="">Langue</option>
+                        <option value="Français">Français</option>
+                        <option value="Anglais">Anglais</option>
+                        <option value="Espagnol">Espagnol</option>
+                        <option value="Allemand">Allemand</option>
+                        <option value="Italien">Italien</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <select class="form-select level-select">
+                        <option value="">Niveau</option>
+                        <option value="Débutant">Débutant</option>
+                        <option value="Intermédiaire">Intermédiaire</option>
+                        <option value="Avancé">Avancé</option>
+                        <option value="Courant">Courant</option>
+                        <option value="Natif">Natif</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-danger btn-sm remove-language">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            
+            div.querySelector('.remove-language').addEventListener('click', () => div.remove());
+            container.appendChild(div);
+        }
+        
+        // Générer le résumé
+        function generateSummary() {
+            const summary = document.getElementById('summary');
+            const fullname = document.getElementById('fullname').value;
+            const email = document.getElementById('email').value;
+            const sector = document.getElementById('sector').value;
+            const position = document.getElementById('position').value;
+            const skills = selectedSkills.join(', ');
+            
+            summary.innerHTML = `
+                <div class="list-group">
+                    <div class="list-group-item">
+                        <strong><i class="fas fa-user"></i> Nom:</strong> ${fullname}
+                    </div>
+                    <div class="list-group-item">
+                        <strong><i class="fas fa-envelope"></i> Email:</strong> ${email}
+                    </div>
+                    <div class="list-group-item">
+                        <strong><i class="fas fa-briefcase"></i> Secteur:</strong> ${sector}
+                    </div>
+                    <div class="list-group-item">
+                        <strong><i class="fas fa-id-badge"></i> Poste:</strong> ${position}
+                    </div>
+                    <div class="list-group-item">
+                        <strong><i class="fas fa-code"></i> Compétences:</strong> ${skills || 'Aucune'}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Captcha
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ123456789';
+            let captcha = '';
+            for(let i = 0; i < 6; i++) {
+                captcha += chars[Math.floor(Math.random() * chars.length)];
+            }
+            document.getElementById('captchaCode').textContent = captcha;
+        }
+        
+        // Validation et soumission
+        function validateAndSubmit() {
+            const terms = document.getElementById('termsCheckbox').checked;
+            const captchaInput = document.getElementById('captchaInput').value;
+            const captchaCode = document.getElementById('captchaCode').textContent;
+            
+            if(!terms) {
+                showToast('Vous devez accepter les conditions générales', 'error');
+                return;
+            }
+            
+            if(captchaInput !== captchaCode) {
+                showToast('Code de vérification incorrect', 'error');
+                generateCaptcha();
+                return;
+            }
+            
+            showToast('Inscription réussie ! Bienvenue !', 'success');
+            
+            // Simuler l'envoi des données
+            setTimeout(() => {
+                alert('Formulaire soumis avec succès !');
+                // Réinitialiser le formulaire
+                document.getElementById('multiStepForm').reset();
+                currentStep = 0;
+                updateStepDisplay();
+            }, 1000);
+        }
+        
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const toastContainer = document.querySelector('.toast-notification');
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} alert-dismissible fade show animate__animated animate__fadeInRight`;
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('animate__fadeInRight');
+                toast.classList.add('animate__fadeOutRight');
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
